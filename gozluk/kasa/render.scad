@@ -8,4 +8,4 @@ if (rp=="sag")     place_R(){ temple("R"); lid("R"); }
 if (rp=="sol")     sol_yer(){ temple("L"); lid("L"); }
 if (rp=="yazi")    sol_yer() translate([logoX, H/2, 0.04]) linear_extrude(0.5) offset(delta=-0.04) logo_yazi();
 if (rp=="nokta")   sol_yer() translate([logoX, H/2, 0.04]) translate(dotOff) cylinder(r=dotR-0.05, h=0.8, $fn=48);
-if (rp=="cam")     translate([0,0,ledge+0.05]) linear_extrude(1.6) lens2d(0.9);
+// cam yok: gözlük camsız çerçeve
