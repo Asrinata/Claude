@@ -70,19 +70,13 @@ xh = lensCX + lensW/2 + rim + T - zk - 1;
 xEnd = xh + zk;
 wireYf = topY - H + wireY;
 
-// ---------- logo: "Yankı" işareti (nokta + iki ses dalgası) ----------
-logoX = 34;
-module logo2d(sz=7){
-  scale(sz/7){
-    translate([-2.2,0]) circle(1.1, $fn=24);
-    for (r=[2.6, 4.6]) translate([-2.2,0]) difference(){
-      circle(r+0.55, $fn=48); circle(r-0.55, $fn=48);
-      translate([-20,-10]) square([20,20]);              // sadece sağ yarım
-      rotate(50)  translate([0,0]) square([20,20]);       // uçları kırp
-      rotate(-140) translate([0,0]) square([20,20]);
-    }
-  }
-}
+// ---------- logo: Remi ("remı" + kırmızı nokta) ----------
+// Yazı 0.5mm kazınır; i'nin noktası 0.8mm yuva: içine kırmızı basılmış nokta (part="remi_nokta") ya da kırmızı oje.
+logoX = 40; logoS = 8.5;               // logonun sap üstündeki yeri / yazı boyu
+logoFont = "Caladea";                  // bilgisayarında Georgia varsa "Georgia" yap (sitedeki logo o)
+dotR = 2.6/22*logoS; dotOff = [19.3/22*logoS, 14.8/22*logoS - 0.35*logoS];
+module logo_yazi(){ translate([0,-0.35*logoS]) text("remı", size=logoS*0.72, font=logoFont, halign="center", valign="baseline"); }
+module logo_nokta(g=0){ translate(dotOff) circle(dotR+g, $fn=32); }
 
 // =====================================================================
 module rrect(x0,y0,x1,y1,rb,rt){
@@ -187,8 +181,11 @@ module temple(side){
     } else {
       // TP4056 USB-C şarj girişi (arka duvar)
       hull() for (dy=[-2.9,2.9]) translate([cx0+cavLen-1, tpY+dy, wall+2.6]) rotate([0,90,0]) cylinder(r=2.05, h=wall+3);
-      // logo (dış yüzeye 0.4mm kazıma)
-      translate([logoX, H/2, -0.1]) linear_extrude(0.5) logo2d(7);
+      // Remi logosu (dış yüzey)
+      translate([logoX, H/2, -0.1]) {
+        linear_extrude(0.6) logo_yazi();
+        linear_extrude(0.9) logo_nokta(0.1);
+      }
       // açma/kapama anahtarı yarığı (boyun üstü)
       translate([11-2.4, H-wall-0.5, wall+3.6-1.1]) cube([4.8, wall+1, 2.2]);
     }
@@ -298,7 +295,8 @@ module comps(side){
 if (part=="montaj") rotate([90,0,0]) {
   color("#34373d") frame();
   place_R(){ color("#34373d") temple("R"); color("#3a3a3e") lid("R"); comps("R"); }
-  mirror([1,0,0]) place_R(){ color("#34373d") temple("L"); color("#3a3a3e") lid("L"); comps("L"); }
+  mirror([1,0,0]) place_R(){ color("#34373d") temple("L"); color("#3a3a3e") lid("L"); comps("L");
+    color("#ff5a3c") translate([logoX, H/2, 0.1]) translate([dotOff[0], dotOff[1], -0.01]) cylinder(r=dotR-0.05, h=0.8); }
 }
 if (part=="acik_sag"){   // kapağı açık sağ sap (içi görünsün)
   color("#34373d") temple("R"); comps("R");
@@ -310,6 +308,7 @@ if (part=="acik_sol"){
 }
 if (part=="cerceve")   frame();
 if (part=="sag_sap")   temple("R");
-if (part=="sol_sap")   temple("L");
+if (part=="sol_sap")   mirror([1,0,0]) temple("L");          // sol sap sağın ayna görüntüsü
 if (part=="sag_kapak") translate([0,0,T]) mirror([0,0,1]) lid("R");
-if (part=="sol_kapak") translate([0,0,T]) mirror([0,0,1]) lid("L");
+if (part=="remi_nokta") cylinder(r=dotR-0.05, h=0.8, $fn=32);   // kırmızı filamentle bas
+if (part=="sol_kapak") mirror([1,0,0]) translate([0,0,T]) mirror([0,0,1]) lid("L");
