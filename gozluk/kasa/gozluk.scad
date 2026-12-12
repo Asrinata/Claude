@@ -72,7 +72,7 @@ wireYf = topY - H + wireY;
 
 // ---------- logo: Remi ("remı" + kırmızı nokta) ----------
 // Yazı 0.5mm kazınır; i'nin noktası 0.8mm yuva: içine kırmızı basılmış nokta (part="remi_nokta") ya da kırmızı oje.
-logoX = 40; logoS = 8.5;               // logonun sap üstündeki yeri / yazı boyu
+logoX = 27; logoS = 8.5;               // logonun sap üstündeki yeri / yazı boyu
 logoFont = "Caladea";                  // bilgisayarında Georgia varsa "Georgia" yap (sitedeki logo o)
 dotR = 2.6/22*logoS; dotOff = [19.3/22*logoS, 14.8/22*logoS - 0.35*logoS];
 module logo_yazi(){ translate([0,-0.35*logoS]) text("remı", size=logoS*0.72, font=logoFont, halign="center", valign="baseline"); }
