@@ -6,7 +6,7 @@ Kalın asetat tarzı çerçeve. Sağ sapta elektronik, sol sapta pil var. Kapakl
 |---|---|---|
 | `stl/cerceve.stl` | Ön çerçeve + menteşe + burun pedleri | Ön yüz tablaya |
 | `stl/sag_sap.stl` / `stl/sag_kapak.stl` | Super Mini, TTP223, INMP441, PAM8302, hoparlör | Dış yüz tablaya |
-| `stl/sol_sap.stl` / `stl/sol_kapak.stl` | 250mAh LiPo, TP4056, anahtar, USB-C şarj deliği, dışta "remı" logosu | Dış yüz tablaya |
+| `stl/sol_sap.stl` / `stl/sol_kapak.stl` | 180mAh LiPo, TP4056, anahtar, USB-C şarj deliği, dışta "remı" logosu | Dış yüz tablaya |
 | `stl/remi_nokta.stl` | Logodaki ı'nın kırmızı noktası (küçük disk) | Düz |
 
 Hiçbir parça destek istemiyor. PLA ya da PETG, 0.2mm katman, %20 doluluk kullan.

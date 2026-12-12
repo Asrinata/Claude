@@ -1,7 +1,7 @@
 // =====================================================================
 //  Ekransız akıllı gözlük – 3D baskı kasası (kalın asetat tarzı çerçeve)
 //  Sağ sap : ESP32-C3 Super Mini + TTP223 + INMP441 + PAM8302 + hoparlör
-//  Sol sap : 3.7V 250mAh LiPo + TP4056 (Type-C) + mini sürgülü anahtar
+//  Sol sap : 3.7V 180mAh LiPo + TP4056 (Type-C) + mini sürgülü anahtar
 //  Kapaklar tırnaklı (snap-fit): bastırınca "tık" diye oturur.
 //  Menteşe pimi: 1.75mm filament parçası (uçlarını havyayla erit).
 //
@@ -43,7 +43,7 @@ ttp  = [15, 11, 2.6];     // TTP223
 micD = 14.5; micT = 2.8;  // INMP441
 pam  = [20, 16, 5];       // PAM8302 modülü
 spk  = [30, 20, 4.5];     // 8Ω 1.5W hoparlör (20x30)
-bat  = [34, 20.5, 5.2];   // 250mAh LiPo (koruma devresi dahil)
+bat  = [34, 20.5, 5.2];   // LiPo yuvası: 180mAh (402030 / 502030 gibi) rahat sığar; boşluğu süngerle doldur
 tp   = [28.5, 17.5, 1.0]; // TP4056 Type-C (pcb)
 
 // sağ sap yerleşim
