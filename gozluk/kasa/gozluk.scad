@@ -3,7 +3,7 @@
 //  Sağ sap : ESP32-C3 Super Mini + TTP223 + INMP441 + PAM8302 + hoparlör
 //  Sol sap : 3.7V 180mAh LiPo + TP4056 (Type-C) + mini sürgülü anahtar
 //  Kapaklar tırnaklı (snap-fit): bastırınca "tık" diye oturur.
-//  Menteşe pimi: 1.75mm filament parçası (uçlarını havyayla erit).
+//  Menteşe pimi: 1.75mm filament parçası; eritme yok, kaburgalı delikte sıkı durur, itince çıkar.
 //
 //  Çıktı almak için:  openscad -D 'part="cerceve"' -o cerceve.stl gozluk.scad
 //  part: "montaj", "cerceve", "sag_sap", "sag_kapak", "sol_sap", "sol_kapak"
@@ -28,7 +28,18 @@ botR = 7; topR = 3;  // kutu köşe yarıçapları
 
 // ---------- menteşe ----------
 kR = 2.6;  zk = kR;  // menteşe silindiri yarıçapı / dış yüzeye uzaklığı
-pinD = 1.95;  pinDf = 1.8;   // pim deliği (sap / çerçeve)
+pinD = 1.95;  pinDf = 2.0;   // pim deliği (sap: serbest döner / çerçeve: ezilen kaburgalı)
+pinSik = 1.6;                // çerçeve deliğindeki 3 kaburganın iç çapı: 1.75 filament sıkı geçer, eritmeden tutar
+module pim_delik(d, h, sik=0){   // z ekseninde; sik>0 ise ezilen kaburgalar, iki uçta pah (itip çıkarmak için)
+  difference(){
+    union(){
+      cylinder(d=d, h=h);
+      cylinder(d1=d+1, d2=d, h=0.6);
+      translate([0,0,h-0.6]) cylinder(d1=d, d2=d+1, h=0.6);
+    }
+    if (sik>0) for (a=[0,120,240]) rotate(a) translate([sik/2, -0.3, 1.6]) cube([1, 0.6, h-3.2]);
+  }
+}
 neckX0 = 3.0;
 ySplit = H/2;        // altta sap menteşesi, üstte çerçeve menteşesi
 wireY = H - 2.9;  wireZ = 7.2;  wireD = 2.2;   // kablo geçiş deliği
@@ -60,10 +71,56 @@ tabsR = [[10,"top"],[10,"bot"],[26,"top"],[26,"bot"],[68,"top"],[68,"bot"],[0,"r
 tabsL = [[10,"bot"],[60,"top"],[60,"bot"],[78,"top"],[78,"bot"],[98,"top"],[98,"bot"]];
 
 // ---------- çerçeve ----------
-lensW = 52; lensH = 40; bridge = 18; rim = 5;   // kalın çerçeve
+// stil: Varyant 1-30 (görseller: stiller.jpg, stiller_aile.jpg)
+// Seçilenler: 1 (varsayılan) · 22 · 26 · 29  → stl/cerceve.stl, cerceve_v22.stl, cerceve_v26.stl, cerceve_v29.stl
+//   openscad -D 'part="cerceve"' -D stil=3 -o cerceve.stl gozluk.scad
+stil = 1;
+//        lensW lensH bridge rim  ty   browH  (ty: kaş üstü - cam üstü, browH: kaş bandı)
+STILLER = [[0],
+  ["Varyant 1",      52, 40, 18, 5,   7.5, 8.5],
+  ["Varyant 2",    51, 38, 19, 5.5, 7,   9  ],
+  ["Varyant 3",      47, 45, 20, 3.5, 12,  5  ],
+  ["Varyant 4",    51, 44, 17, 6.5, 7.5, 9  ],
+  ["Varyant 5",      54, 38, 17, 5.5, 7,   8  ],
+  ["Varyant 6",         56, 46, 16, 3,   12,  5  ],
+  ["Varyant 7",       52, 44, 18, 3.5, 12,  5  ],
+  ["Varyant 8",      50, 44, 18, 5,   7.5, 8.5],
+  ["Varyant 9",     55, 44, 15, 5,   7,   8.5],
+  ["Varyant 10",54, 32, 18, 3,  8,   7  ],
+// 11-30: kalın çerçeve (11-20) ve kaşlı (21-30) varyantları
+//   ... rTI rTO rBI rBO (cam köşe yarıçapları: üst-iç, üst-dış, alt-iç, alt-dış) lift (dış üst köşe kalkışı)
+//       alt (alt kenar kalınlığı; < rim ise kaşlı) kalk (kaşın dış uçta yükselmesi) kY (köprü alt yüksekliği)
+//   ad                   W   H   br  rim  ty   brH  rTI rTO rBI rBO lift alt  kalk kY
+  ["Varyant 11",        52, 40, 18, 5,   7.5, 8.5, 7,  6,  12, 15, 0,   5,   4,   7 ],
+  ["Varyant 12",              52, 40, 18, 3.5, 7.5, 8,   7,  6,  12, 15, 0,   3.5, 0,   7 ],
+  ["Varyant 13",             55, 45, 16, 5.5, 7.5, 9,   8,  7,  13, 17, 0,   5.5, 0,   7 ],
+  ["Varyant 14",           52, 40, 18, 5,   7.5, 8.5, 12, 10, 16, 18, 0,   5,   0,   7 ],
+  ["Varyant 15",            52, 40, 18, 5,   7.5, 8.5, 3,  3,  8,  12, 0,   5,   0,   7 ],
+  ["Varyant 16",       55, 34, 17, 5,   7.5, 8.5, 6,  5,  11, 13, 0,   5,   0,   6 ],
+  ["Varyant 17",     52, 40, 18, 5,   7.5, 8.5, 7,  6,  12, 15, 0,   5,   0,   13],
+  ["Varyant 18",         52, 40, 18, 5,   8,   11,  7,  6,  12, 15, 0,   5,   2,   7 ],
+  ["Varyant 19",          48, 43, 18, 5,   7.5, 8.5, 7,  6,  12, 14, 0,   5,   0,   8 ],
+  ["Varyant 20",              53, 39, 17, 5,   8,   9,   8,  3,  12, 15, 1.5, 5,   6,   7 ],
+  ["Varyant 21",       51, 38, 19, 5.5, 7,   9,   9,  7,  15, 17, 0,   1.6, 0,   7 ],
+  ["Varyant 22",         51, 38, 19, 5.5, 7,   9,   9,  7,  15, 17, 0,   3,   0,   7 ],
+  ["Varyant 23",          47, 44, 20, 5.5, 7,   9,   22, 22, 22, 22, 0,   2,   0,   9 ],
+  ["Varyant 24",              51, 40, 18, 6,   7,   9.5, 4,  4,  8,  9,  0,   2.2, 0,   7 ],
+  ["Varyant 25",        51, 38, 19, 5.5, 7,   9,   9,  7,  15, 17, 0,   2.2, 4.5, 7 ],
+  ["Varyant 26",       54, 34, 18, 5.5, 7,   9,   7,  6,  13, 15, 0,   2,   0,   7 ],
+  ["Varyant 27",         51, 38, 19, 7,   8,   11,  9,  7,  15, 17, 0,   2.2, 1.5, 7 ],
+  ["Varyant 28",     51, 38, 19, 5.5, 7,   9,   9,  7,  15, 17, 0,   2.2, 0,   13],
+  ["Varyant 29",          52, 40, 18, 5.5, 7.5, 8.5, 7,  6,  12, 15, 0,   2.8, 2,   7 ],
+  ["Varyant 30",             49, 41, 19, 5.5, 7,   9,   5,  5,  20, 20, 0,   2,   0,   8 ]];
+SS = STILLER[stil];
+cift = stil==3 || stil==6 || stil==7;   // çift köprü: kaş bandı camdan ayrı (kablo bantta)
+lensW = SS[1]; lensH = SS[2]; bridge = SS[3]; rim = SS[4]; browH = SS[6];
+aile = stil > 10;
+rimAlt = aile ? SS[12] : (stil==2 ? 2.2 : rim);   // alt kenar kalınlığı
+kalk   = aile ? SS[13] : 0;                        // kaşın dış uçta yükselmesi
+kopruY = aile ? SS[14] : 7;                        // köprü alt kenarı
 Fd = 6; ledge = 1.2;              // çerçeve derinliği / cam yuvası basamağı
 lensCX = bridge/2 + lensW/2;
-topY = lensH/2 + 7.5;
+topY = lensH/2 + SS[5];
 splay = 6;                        // sapların dışa açılma açısı
 zh = Fd + 3;
 xh = lensCX + lensW/2 + rim + T - zk - 1;
@@ -165,7 +222,7 @@ module temple(side){
       }
     }
     // pim deliği
-    translate([0, H-neckH-1, zk]) rotate([-90,0,0]) cylinder(d=pinD, h=neckH+2);
+    translate([0, H-neckH-0.01, zk]) rotate([-90,0,0]) pim_delik(pinD, neckH+0.02);
     // kablo geçişi (boyun ön duvarı)
     translate([neckX0-1, wireY, wireZ]) rotate([0,90,0]) cylinder(d=wireD, h=wall+3);
     // kapak tırnak yuvaları
@@ -221,19 +278,43 @@ module lug_local(){
       translate([-Lf, H-neckH, zk+kR+0.4]) cube([Lf+neckX0-0.2, neckH, T-(zk+kR+0.4)]);
     }
     translate([0, H-neckH-1, zk]) rotate([-90,0,0]) cylinder(r=kR+0.4, h=ySplit-0.15-(H-neckH)+1);
-    translate([0, H-neckH-1, zk]) rotate([-90,0,0]) cylinder(d=pinDf, h=neckH+2);
+    translate([0, H-neckH-0.01, zk]) rotate([-90,0,0]) pim_delik(pinDf, neckH+0.02, pinSik);
     translate([-3.8, wireY, wireZ]) rotate([0,90,0]) cylinder(d=wireD, h=10);
   }
 }
 module place_R(){ translate([xh, topY-H, zh]) rotate([0, splay-90, 0]) translate([0,0,-zk]) children(); }
 
 module lens1(){   // +x = dış taraf
-  hull(){
-    translate([-lensW/2+7,  lensH/2-7])  circle(7);
-    translate([ lensW/2-6,  lensH/2-6])  circle(6);
-    translate([-lensW/2+13, -lensH/2+12]) circle(12);
-    translate([ lensW/2-17, -lensH/2+15]) circle(15);
+  w=lensW/2; h=lensH/2;
+  if (aile) hull(){
+    translate([-w+SS[7], h-SS[7]]) circle(SS[7]);   translate([ w-SS[8], h-SS[8]+SS[11]]) circle(SS[8]);
+    translate([-w+SS[9],-h+SS[9]]) circle(SS[9]);   translate([ w-SS[10],-h+SS[10]]) circle(SS[10]);
   }
+  else if (stil==1) hull(){
+    translate([-w+7,  h-7])  circle(7);   translate([ w-6,  h-6])  circle(6);
+    translate([-w+13, -h+12]) circle(12); translate([ w-17, -h+15]) circle(15);
+  }
+  else if (stil==2) hull(){
+    translate([-w+9, h-9]) circle(9);     translate([ w-7, h-7]) circle(7);
+    translate([-w+15,-h+15]) circle(15);  translate([ w-17,-h+17]) circle(17);
+  }
+  else if (stil==3) scale([1, lensH/lensW]) circle(w, $fn=96);
+  else if (stil==4) rrect(-w,-h,w,h,8,5);
+  else if (stil==5) hull(){
+    translate([-w+9, h-9]) circle(9);     translate([ w-2.5, h+1]) circle(2.5);
+    translate([-w+14,-h+13]) circle(13);  translate([ w-13,-h+12]) circle(12);
+  }
+  else if (stil==6) hull(){              // damla: alt uç burna yakın, dış taraf yukarıda kıvrılır
+    translate([-w+4, h-4]) circle(4);     translate([ w-9, h-9]) circle(9);
+    translate([-w+23,-h+22]) circle(22);  translate([ w-12, -h+26]) circle(12);
+  }
+  else if (stil==7) offset(r=2.5) offset(delta=-2.5) scale([w, h]) circle(1, $fn=6);
+  else if (stil==8) offset(r=2) offset(delta=-2) scale([w/cos(22.5), h/cos(22.5)]) rotate(22.5) circle(1, $fn=8);
+  else if (stil==9) hull(){
+    translate([-w+3, h-3]) circle(3);     translate([ w-3, h-3]) circle(3);
+    translate([-w+16,-h+16]) circle(16);  translate([ w-18,-h+18]) circle(18);
+  }
+  else rrect(-w,-h,w,h,7,5);
 }
 module lens2d(g=0){
   for (s=[-1,1]) translate([s*lensCX,0]) mirror([s<0?1:0,0]) offset(r=g) lens1();
@@ -249,13 +330,36 @@ module nosepads(){
   }
 }
 module frame2d(){
+  module menteseler() for (s=[-1,1]) hull(){                   // menteşe blokları, rime eğimle bağlanır
+    translate([s*(xEnd-7),0]) rrect(-7, topY-H, 7, topY, 3, 3);
+    translate([s*(xEnd-12), topY-H-9]) circle(2.5);
+  }
+  kas = [-xEnd, topY-browH, xEnd, topY];
+  if (cift) {                                                  // çift köprü: bant camdan boşlukla ayrılır
+    offset(r=-2.5) offset(r=2.5) union(){
+      lens2d(rim);
+      translate([-5, 0]) square([10, topY-browH+1]);           // köprü
+      menteseler();
+    }
+    rrect(kas[0], kas[1], kas[2], kas[3], 2.4, 2.4);
+    translate([-3, topY-browH-4]) square([6, 5]);              // orta bağ
+  } else
   offset(r=-2.5) offset(r=2.5) union(){
-    lens2d(rim);
-    rrect(-xEnd, lensH/2-1, xEnd, topY, 3, 3);                 // kaş
-    translate([-6, 7]) square([12, lensH/2]);                  // köprü (altı kemer olur)
-    for (s=[-1,1]) hull(){                                     // menteşe blokları, rime eğimle bağlanır
-      translate([s*(xEnd-7),0]) rrect(-7, topY-H, 7, topY, 3, 3);
-      translate([s*(xEnd-12), topY-H-9]) circle(2.5);
+    if (rimAlt < rim) {                                        // kaşlı: üst kalın, alt ince tel
+      lens2d(rimAlt);
+      intersection(){ lens2d(rim); translate([-300,-3]) square([600,300]); }
+    } else lens2d(rim);
+    if (stil==5 || kalk > 0) for (s=[-1,1]) hull(){            // kaş dışa doğru yükselir
+      translate([0, kas[1]]) square([0.1, browH]);
+      translate([s*(xEnd-5), topY+(stil==5 ? 3 : kalk)-(stil==5 ? 0 : 5)]) circle(5);
+      translate([s*(xEnd-3), kas[1]+3]) circle(3);
+    } else
+    rrect(kas[0], kas[1], kas[2], kas[3], 3, 3);               // kaş
+    translate([-6, kopruY]) square([12, aile ? min(lensH/2, topY-1.5-kopruY) : lensH/2]);             // köprü (altı kemer olur)
+    menteseler();
+    if (stil==5) for (s=[-1,1]) hull(){                        // kedi göz kanadı
+      translate([s*(xEnd-4), topY+3]) circle(5);
+      translate([s*(lensCX+lensW/2-6), topY-10]) circle(6);
     }
   }
 }
